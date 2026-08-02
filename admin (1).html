@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUNX Admin | Manage Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1c0707;
+  --card:#3a0f10;
+  --card2:#2b0a0a;
+  --yellow:#FFD400;
+  --yellow-dim:#c9a800;
+  --white:#f7efe4;
+  --muted:#c9a6a2;
+  --line:rgba(255,212,0,0.14);
+  --wa:#25D366;
+  --danger:#e06a6a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--white);font-family:'Poppins',sans-serif;min-height:100vh;}
+h1,h2,h3,.display{font-family:'Fredoka',sans-serif;}
+
+/* top bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 5%;border-bottom:1px solid var(--line);
+  background:var(--card2);flex-wrap:wrap;gap:12px;
+}
+.topbar h1{color:var(--yellow);font-size:22px;}
+.topbar .sub{color:var(--muted);font-size:12px;margin-top:2px;}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{
+  border:none;border-radius:24px;padding:10px 18px;font-family:'Fredoka',sans-serif;font-weight:600;
+  font-size:13px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-yellow{background:var(--yellow);color:var(--bg);}
+.btn-yellow:hover{transform:translateY(-2px);}
+.btn-outline{background:transparent;border:1px solid var(--yellow-dim);color:var(--yellow);}
+.btn-outline:hover{background:rgba(255,212,0,.1);}
+.btn-danger-outline{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+.btn-danger-outline:hover{background:rgba(224,106,106,.1);}
+
+.notice{
+  margin:18px 5% 0;padding:14px 18px;background:rgba(255,212,0,.08);border:1px solid var(--line);
+  border-radius:12px;color:var(--muted);font-size:12.5px;line-height:1.6;
+}
+.notice b{color:var(--yellow);}
+
+/* layout */
+.wrap{display:flex;gap:0;min-height:calc(100vh - 90px);}
+.sidebar{
+  width:220px;flex-shrink:0;padding:24px 14px;border-right:1px solid var(--line);
+}
+.sidebar button{
+  width:100%;text-align:left;background:none;border:none;color:var(--muted);
+  padding:12px 14px;border-radius:12px;font-family:'Fredoka',sans-serif;font-size:14px;font-weight:500;
+  cursor:pointer;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;transition:.2s;
+}
+.sidebar button:hover{background:var(--card2);color:var(--white);}
+.sidebar button.active{background:var(--yellow);color:var(--bg);font-weight:700;}
+.sidebar button .count{font-size:11px;opacity:.8;}
+
+.content{flex:1;padding:26px 4%;}
+.content-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.content-header h2{font-size:24px;}
+.content-header h2 span{color:var(--yellow);}
+
+.dish-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+.dish-item{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.dish-thumb{
+  width:64px;height:64px;border-radius:12px;background:var(--card2);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);
+}
+.dish-thumb img{width:100%;height:100%;object-fit:cover;}
+.dish-thumb .ph{color:var(--yellow-dim);font-size:22px;}
+.dish-info{flex:1;min-width:0;}
+.dish-info h3{font-size:15px;margin-bottom:2px;}
+.dish-info .price{color:var(--yellow);font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;}
+.dish-info .desc{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.dish-info .tag{display:inline-block;margin-top:6px;font-size:10px;background:rgba(255,212,0,.12);color:var(--yellow);padding:3px 8px;border-radius:12px;}
+.dish-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.dish-actions button{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);
+  color:var(--white);cursor:pointer;font-size:13px;transition:.2s;
+}
+.dish-actions button:hover{border-color:var(--yellow-dim);}
+.dish-actions .del:hover{border-color:var(--danger);color:var(--danger);}
+.empty-state{color:var(--muted);text-align:center;padding:60px 20px;font-size:14px;}
+
+/* modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:28px;
+  width:460px;max-width:100%;max-height:90vh;overflow-y:auto;
+}
+.modal h3{color:var(--yellow);font-size:19px;margin-bottom:18px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-family:'Fredoka',sans-serif;}
+.field input[type=text], .field input[type=number], .field textarea, .field select{
+  width:100%;background:var(--card);border:1px solid var(--line);color:var(--white);
+  padding:11px 14px;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13.5px;
+}
+.field input:focus, .field textarea:focus, .field select:focus{outline:none;border-color:var(--yellow-dim);}
+.field textarea{resize:vertical;min-height:70px;}
+.img-upload-row{display:flex;gap:12px;align-items:center;}
+.img-preview{
+  width:64px;height:64px;border-radius:10px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;
+}
+.img-preview img{width:100%;height:100%;object-fit:cover;}
+.img-preview .ph{color:var(--yellow-dim);font-size:20px;}
+.file-btn{
+  display:inline-block;background:var(--card);border:1px solid var(--yellow-dim);color:var(--yellow);
+  padding:9px 16px;border-radius:10px;font-size:12.5px;font-family:'Fredoka',sans-serif;font-weight:600;
+  cursor:pointer;
+}
+.file-btn input{display:none;}
+.modal-actions{display:flex;gap:10px;margin-top:22px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+
+@media (max-width:800px){
+  .wrap{flex-direction:column;}
+  .sidebar{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:14px;}
+  .sidebar button{width:auto;white-space:nowrap;margin-right:6px;margin-bottom:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>BUNX Admin</h1>
+    <div class="sub">Manage your menu — add, edit, and update dish images</div>
+    <div class="sub" id="save-status" style="color:var(--yellow);font-weight:600;margin-top:4px;"></div>
+  </div>
+  <div class="top-actions">
+    <a class="btn btn-outline" href="bunx-website.html" target="_blank">View Live Site ↗</a>
+    <button class="btn btn-outline" onclick="exportMenu()">Export Backup</button>
+    <label class="btn btn-outline" style="cursor:pointer;">
+      Import Backup
+      <input type="file" accept="application/json" style="display:none;" onchange="importMenu(this)">
+    </label>
+    <button class="btn btn-danger-outline" onclick="resetMenu()">Reset to Default</button>
+  </div>
+</div>
+
+<div class="notice">
+  <b>Note:</b> Ab ye admin panel Firebase (cloud database) se connected hai. Yahan se koi bhi dish add/edit/delete karenge, wo turant live website par <b>sab customers ko, kisi bhi device se</b> automatically nazar aa jayegi — refresh ki bhi zaroorat nahi. Phir bhi, har hafte ek dafa <b>"Export Backup"</b> zaroor use karein taake data ka ek local copy hamesha aapke paas mehfooz rahe.
+</div>
+
+<div class="wrap">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content">
+    <div class="content-header">
+      <h2 id="content-title">Category</h2>
+      <button class="btn btn-yellow" onclick="openAddModal()">+ Add New Dish</button>
+    </div>
+    <div class="dish-list" id="dish-list"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Add New Dish</h3>
+    <form id="dish-form" onsubmit="saveDish(event)">
+      <div class="field">
+        <label>Category</label>
+        <select id="f-category" required></select>
+      </div>
+      <div class="field">
+        <label>Dish Name</label>
+        <input type="text" id="f-name" required placeholder="e.g. BUNX Beef Smash">
+      </div>
+      <div class="field">
+        <label>Price (Rs.)</label>
+        <input type="number" id="f-price" required min="0" placeholder="e.g. 650">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="f-desc" placeholder="Short description shown on the dish card"></textarea>
+      </div>
+      <div class="field">
+        <label>Badge / Tag (optional — e.g. Best Seller, Spicy)</label>
+        <input type="text" id="f-tag" placeholder="Leave empty for none">
+      </div>
+      <div class="field">
+        <label>Dish Image</label>
+        <div class="img-upload-row">
+          <div class="img-preview" id="img-preview"><span class="ph">🍔</span></div>
+          <label class="file-btn">Upload Photo<input type="file" accept="image/*" onchange="handleImageUpload(this)"></label>
+          <button type="button" class="btn btn-outline" onclick="clearImage()" style="padding:9px 12px;">Remove</button>
+        </div>
+      </div>
+      <input type="hidden" id="f-id">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-yellow">Save Dish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCEkH_vawnHsHKIyEUmCZvQwX-QipZwCeo",
+  authDomain: "bunxx-29e23.firebaseapp.com",
+  projectId: "bunxx-29e23",
+  storageBucket: "bunxx-29e23.firebasestorage.app",
+  messagingSenderId: "826381584503",
+  appId: "1:826381584503:web:e7de6ce77678766f8e9e72"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const menuDocRef = doc(db, "menu", "dishes");
+
+const CATEGORY_META = {
+  beef: {label:"Beef Burgers"},
+  chicken: {label:"Chicken Burgers"},
+  fries: {label:"Fries"},
+  desserts: {label:"Desserts"},
+  drinks: {label:"Drinks"},
+  combos: {label:"Combos"}
+};
+
+const defaultDishes = {
+  beef: [
+    {id:"beef-1", name:"BUNX Beef Smash", price:650, desc:"Double smashed beef patty, cheddar melt, house sauce, pickles.", tag:"", image:""},
+    {id:"beef-2", name:"Double Beef Bomb", price:950, desc:"Two beef patties, triple cheese, caramelized onions, BUNX sauce.", tag:"Best Seller", image:""},
+    {id:"beef-3", name:"Cheesy Beef Stack", price:750, desc:"Beef patty layered with jalapenos, nacho cheese sauce, crisp lettuce.", tag:"", image:""}
+  ],
+  chicken: [
+    {id:"chicken-1", name:"Crispy Zinger", price:550, desc:"Crunchy fried fillet, mayo, fresh lettuce, toasted sesame bun.", tag:"", image:""},
+    {id:"chicken-2", name:"Spicy Chicken Bomb", price:650, desc:"Peri peri fillet, chipotle mayo, jalapenos, cheddar.", tag:"Spicy", image:""},
+    {id:"chicken-3", name:"Chicken Fillet Supreme", price:600, desc:"Grilled fillet, cheese slice, tomato, signature garlic sauce.", tag:"", image:""}
+  ],
+  fries: [
+    {id:"fries-1", name:"Classic Fries", price:250, desc:"Golden crispy salted fries, straight out of the fryer.", tag:"", image:""},
+    {id:"fries-2", name:"Peri Peri Fries", price:300, desc:"Tossed in fiery peri peri seasoning for a hype kick.", tag:"Spicy", image:""},
+    {id:"fries-3", name:"Loaded Cheese Fries", price:450, desc:"Smothered in nacho cheese, jalapenos & a smoky drizzle.", tag:"", image:""}
+  ],
+  desserts: [
+    {id:"dessert-1", name:"Chocolate Lava Shot", price:280, desc:"Warm molten chocolate, served in a bite-sized shot glass.", tag:"", image:""},
+    {id:"dessert-2", name:"Nutella Waffle Bites", price:380, desc:"Crisp waffle cubes drizzled with Nutella & crushed nuts.", tag:"Best Seller", image:""},
+    {id:"dessert-3", name:"Brownie Sundae", price:420, desc:"Fudgy brownie, vanilla scoop, hot chocolate sauce.", tag:"", image:""}
+  ],
+  drinks: [
+    {id:"drink-1", name:"Classic Cola", price:120, desc:"Ice cold, served fizzy fresh.", tag:"", image:""},
+    {id:"drink-2", name:"Oreo Shake", price:350, desc:"Thick creamy shake loaded with crushed Oreo.", tag:"Best Seller", image:""},
+    {id:"drink-3", name:"Mango Tango Shake", price:320, desc:"Fresh mango blended with cream & a hint of honey.", tag:"", image:""},
+    {id:"drink-4", name:"Iced Peach Tea", price:200, desc:"Refreshing chilled peach tea over crushed ice.", tag:"", image:""}
+  ],
+  combos: [
+    {id:"combo-1", name:"Solo Combo", price:900, desc:"1 Beef Smash + Regular Fries + Classic Cola.", tag:"Save Rs. 100", image:""},
+    {id:"combo-2", name:"Duo Combo", price:1500, desc:"2 Chicken Zingers + 2 Fries + 2 Drinks. Perfect for sharing.", tag:"Save Rs. 200", image:""},
+    {id:"combo-3", name:"Family Feast", price:3200, desc:"2 Beef + 2 Chicken burgers, Loaded Fries, 4 Drinks, Waffle Bites.", tag:"Save Rs. 350", image:""}
+  ]
+};
+
+let dishes = JSON.parse(JSON.stringify(defaultDishes));
+let activeCategory = 'beef';
+let editingId = null;
+let pendingImage = '';
+let saving = false;
+
+async function persistDishes(){
+  saving = true;
+  setStatus('Saving...');
+  try{
+    await setDoc(menuDocRef, dishes);
+    setStatus('All changes saved ✓');
+  }catch(err){
+    setStatus('Save failed — check internet connection', true);
+    alert('Save nahi ho saka. Internet connection check karein.\n\n' + err.message);
+  }
+  saving = false;
+}
+
+function setStatus(text, isError){
+  const el = document.getElementById('save-status');
+  if(!el) return;
+  el.textContent = text;
+  el.style.color = isError ? '#e06a6a' : '';
+  if(!isError){
+    clearTimeout(window.__statusTimer);
+    window.__statusTimer = setTimeout(()=>{ el.textContent = ''; }, 2500);
+  }
+}
+
+function renderSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = Object.keys(CATEGORY_META).map(key => {
+    const count = (dishes[key] || []).length;
+    return `<button class="${key===activeCategory?'active':''}" onclick="switchCategory('${key}')">
+      ${CATEGORY_META[key].label} <span class="count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function switchCategory(key){
+  activeCategory = key;
+  renderSidebar();
+  renderDishList();
+}
+
+function renderDishList(){
+  document.getElementById('content-title').innerHTML = CATEGORY_META[activeCategory].label;
+  const list = dishes[activeCategory] || [];
+  const container = document.getElementById('dish-list');
+  if(list.length === 0){
+    container.innerHTML = `<div class="empty-state">Is category mein abhi koi dish nahi hai. "+ Add New Dish" se shuru karein.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(d => `
+    <div class="dish-item">
+      <div class="dish-thumb">${d.image ? `<img src="${d.image}">` : `<span class="ph">🍔</span>`}</div>
+      <div class="dish-info">
+        <h3>${escapeHTML(d.name)}</h3>
+        <div class="price">Rs. ${d.price}</div>
+        <div class="desc">${escapeHTML(d.desc || '')}</div>
+        ${d.tag ? `<span class="tag">${escapeHTML(d.tag)}</span>` : ''}
+      </div>
+      <div class="dish-actions">
+        <button onclick="openEditModal('${d.id}')" title="Edit">✎</button>
+        <button class="del" onclick="deleteDish('${d.id}')" title="Delete">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function populateCategorySelect(){
+  const sel = document.getElementById('f-category');
+  sel.innerHTML = Object.keys(CATEGORY_META).map(k => `<option value="${k}">${CATEGORY_META[k].label}</option>`).join('');
+}
+
+function openAddModal(){
+  editingId = null;
+  pendingImage = '';
+  document.getElementById('modal-title').textContent = 'Add New Dish';
+  document.getElementById('dish-form').reset();
+  document.getElementById('f-category').value = activeCategory;
+  document.getElementById('img-preview').innerHTML = '<span class="ph">🍔</span>';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(id){
+  let found = null, foundCat = null;
+  for(const cat in dishes){
+    const d = (dishes[cat] || []).find(x => x.id === id);
+    if(d){ found = d; foundCat = cat; break; }
+  }
+  if(!found) return;
+  editingId = id;
+  pendingImage = found.image || '';
+  document.getElementById('modal-title').textContent = 'Edit Dish';
+  document.getElementById('f-category').value = foundCat;
+  document.getElementById('f-name').value = found.name;
+  document.getElementById('f-price').value = found.price;
+  document.getElementById('f-desc').value = found.desc || '';
+  document.getElementById('f-tag').value = found.tag || '';
+  document.getElementById('f-id').value = id;
+  document.getElementById('img-preview').innerHTML = found.image ? `<img src="${found.image}">` : '<span class="ph">🍔</span>';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// resizes/compresses the uploaded photo so the menu document stays small and fast to sync
+function compressImage(file, maxWidth, quality){
+  maxWidth = maxWidth || 640;
+  quality = quality || 0.72;
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if(w > maxWidth){ h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleImageUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  try{
+    pendingImage = await compressImage(file);
+    document.getElementById('img-preview').innerHTML = `<img src="${pendingImage}">`;
+  }catch(err){
+    alert('Image load nahi ho saki, dobara try karein.');
+  }
+}
+
+function clearImage(){
+  pendingImage = '';
+  document.getElementById('img-preview').innerHTML = '<span class="ph">🍔</span>';
+}
+
+async function saveDish(e){
+  e.preventDefault();
+  const category = document.getElementById('f-category').value;
+  const name = document.getElementById('f-name').value.trim();
+  const price = parseInt(document.getElementById('f-price').value) || 0;
+  const desc = document.getElementById('f-desc').value.trim();
+  const tag = document.getElementById('f-tag').value.trim();
+
+  if(editingId){
+    for(const cat in dishes){
+      dishes[cat] = (dishes[cat] || []).filter(d => d.id !== editingId);
+    }
+    dishes[category] = dishes[category] || [];
+    dishes[category].push({id: editingId, name, price, desc, tag, image: pendingImage});
+  } else {
+    const newId = category + '-' + Date.now();
+    dishes[category] = dishes[category] || [];
+    dishes[category].push({id: newId, name, price, desc, tag, image: pendingImage});
+  }
+
+  await persistDishes();
+  activeCategory = category;
+  renderSidebar();
+  renderDishList();
+  closeModal();
+}
+
+async function deleteDish(id){
+  if(!confirm('Is dish ko permanently delete karna hai?')) return;
+  for(const cat in dishes){
+    dishes[cat] = (dishes[cat] || []).filter(d => d.id !== id);
+  }
+  await persistDishes();
+  renderSidebar();
+  renderDishList();
+}
+
+function exportMenu(){
+  const blob = new Blob([JSON.stringify(dishes, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bunx-menu-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importMenu(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try{
+      const imported = JSON.parse(e.target.result);
+      dishes = imported;
+      await persistDishes();
+      renderSidebar();
+      renderDishList();
+      alert('Menu backup successfully imported.');
+    }catch(err){
+      alert('Yeh file valid backup nahi hai.');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+async function resetMenu(){
+  if(!confirm('Poora menu default settings par reset ho jayega. Continue karein?')) return;
+  dishes = JSON.parse(JSON.stringify(defaultDishes));
+  await persistDishes();
+  renderSidebar();
+  renderDishList();
+}
+
+async function initDishes(){
+  populateCategorySelect();
+  try{
+    const snap = await getDoc(menuDocRef);
+    if(snap.exists()){
+      dishes = snap.data();
+    } else {
+      await setDoc(menuDocRef, dishes); // seed Firestore the first time
+    }
+  }catch(err){
+    console.error('Could not reach Firestore, working from defaults', err);
+    alert('Firebase se connect nahi ho saka. Internet check karein — filhal default menu dikhaya ja raha hai.');
+  }
+  renderSidebar();
+  renderDishList();
+}
+
+// expose functions used by inline HTML event handlers (module scope is not global by default)
+window.switchCategory = switchCategory;
+window.openAddModal = openAddModal;
+window.openEditModal = openEditModal;
+window.closeModal = closeModal;
+window.handleImageUpload = handleImageUpload;
+window.clearImage = clearImage;
+window.saveDish = saveDish;
+window.deleteDish = deleteDish;
+window.exportMenu = exportMenu;
+window.importMenu = importMenu;
+window.resetMenu = resetMenu;
+
+initDishes();
+</script>
+
+</body>
+</html>
